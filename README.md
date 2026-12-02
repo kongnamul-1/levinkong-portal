@@ -13,12 +13,27 @@ The backend is [Supabase](https://supabase.com) (Postgres database, logins, priv
 
 - [x] Database schema and access rules (`supabase/migrations/`)
 - [x] Automated tests for the access rules (`supabase/tests/`)
-- [ ] Client page
+- [x] Client page (`clients/`), not yet hosted
 - [ ] Team portal moved from claude.ai onto Supabase
 - [ ] "Invite client" button (Supabase Edge Function)
 - [ ] Hosting and DNS
 
 `legacy/levinkong-board-portal.html` is the current claude.ai version of the team portal, kept as the starting point for the move.
+
+## Client page (`clients/`)
+
+A plain static site: `index.html`, `config.js` (Supabase URL and the public *publishable* key), and the Supabase browser library bundled in `vendor/`. No build step.
+
+- **Sign-in:** clients enter their email and get a one-time sign-in link. They need no password. Only invited emails can sign in, and the page shows the same message whether or not an address is invited, so it never reveals who is a client.
+- **What they see:** their deal's stage, due date, a progress bar, open items grouped by section, building fees and agent contact. If they have more than one deal, they can switch between them.
+- **Uploads:** clients drag and drop or browse, up to 20 MB each, as PDF, photos, Word, Excel, CSV or text. Each file goes to `client-uploads/<deal>/<their id>/` and shows as "Sent, awaiting review" until the team files it. The team can return a file with a note.
+- **Demo:** open `index.html?demo` to try it with sample data. Nothing is sent anywhere in demo mode.
+- **Tests:** serve the folder (`cd clients && python3 -m http.server 8765`), then run `node clients/tests/client_page.test.js`.
+
+Before going live, in Supabase:
+1. Go to **Authentication → URL Configuration**. Set **Site URL** to `https://clients.levinkong.com`, and add `https://clients.levinkong.com/**` under **Redirect URLs**.
+2. Optionally, edit **Authentication → Emails → Magic Link** to brand the sign-in email.
+3. Supabase's built-in email sender is rate-limited and meant for testing. For real clients, set up custom SMTP under **Authentication → Emails → SMTP Settings**, for example with Resend or Postmark.
 
 ## How privacy is enforced
 

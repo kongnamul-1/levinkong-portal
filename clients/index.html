@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Client Portal · LevinKong</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #C4121F; --crimson-dark: #9E0E18; --obsidian: #1C1C1F; --charcoal: #3F3F42;
+    --alabaster: #F7F6F4; --border: #E5E3DF; --muted: #6E6E73; --white: #fff;
+    --green: #1F7A4D; --green-bg: #EAF6EF; --amber: #8A5A00; --amber-bg: #FFF5E0;
+    --blue: #1E4E8C; --blue-bg: #EAF1FB; --red-bg: #FDECEC;
+    --radius: 14px; --shadow: 0 1px 2px rgba(28,28,31,.04), 0 4px 16px rgba(28,28,31,.05);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--alabaster); color: var(--obsidian); font: 15px/1.55 Inter, system-ui, -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  a { color: var(--crimson); }
+  button { font: inherit; cursor: pointer; }
+  .serif { font-family: "Playfair Display", Georgia, serif; }
+  .hidden { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header.top { background: var(--obsidian); color: #fff; }
+  header.top .in { max-width: 1040px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; color: #fff; text-decoration: none; }
+  .brand b { font: 700 22px "Playfair Display", Georgia, serif; letter-spacing: .02em; }
+  .brand b span { color: var(--crimson); }
+  .brand small { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .who { display: flex; align-items: center; gap: 12px; font-size: 13px; color: rgba(255,255,255,.75); min-width: 0; }
+  .who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .btn-ghost { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 6px 14px; font-size: 13px; white-space: nowrap; }
+  .btn-ghost:hover { border-color: #fff; }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .btn { background: var(--crimson); color: #fff; border: 0; border-radius: 10px; padding: 12px 18px; font-weight: 600; }
+  .btn:hover { background: var(--crimson-dark); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn-link { background: none; border: 0; color: var(--crimson); padding: 0; font-weight: 600; font-size: 13px; }
+  .btn-link:hover { text-decoration: underline; }
+  .muted { color: var(--muted); }
+  .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+  /* Sign in */
+  .signin { max-width: 440px; margin: 48px auto; padding: 36px 32px; }
+  .signin h1 { margin: 6px 0 8px; font-size: 30px; }
+  .signin label { display: block; font-size: 13px; font-weight: 600; margin: 22px 0 6px; }
+  .signin input { width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; font: inherit; background: #fff; }
+  .signin input:focus { outline: 2px solid var(--crimson); outline-offset: 1px; border-color: transparent; }
+  .signin .btn { width: 100%; margin-top: 14px; }
+  .signin .fine { font-size: 12.5px; margin-top: 18px; }
+  .notice { margin-top: 16px; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+  .notice.ok { background: var(--green-bg); color: var(--green); }
+  .notice.err { background: var(--red-bg); color: var(--crimson-dark); }
+
+  /* Deal header */
+  .dealpick { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .dealpick button { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 7px 14px; font-size: 13px; }
+  .dealpick button[aria-pressed="true"] { background: var(--obsidian); color: #fff; border-color: var(--obsidian); }
+  .hero { padding: 26px 28px; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: start; }
+  .hero h1 { margin: 4px 0 2px; font-size: 30px; line-height: 1.2; }
+  .hero .sub { color: var(--muted); font-size: 14px; }
+  .due { text-align: right; }
+  .due .d { font-weight: 600; }
+  .due .left { font-size: 13px; color: var(--muted); }
+  .due .left.soon { color: var(--crimson); font-weight: 600; }
+  .progress { grid-column: 1 / -1; }
+  .bar { height: 10px; background: #EEECE8; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+  .bar i { display: block; height: 100%; background: var(--crimson); border-radius: 999px; transition: width .4s ease; }
+  .progress .row { display: flex; justify-content: space-between; font-size: 13px; gap: 12px; flex-wrap: wrap; }
+  .steps { grid-column: 1 / -1; display: flex; gap: 0; list-style: none; padding: 0; margin: 4px 0 0; }
+  .steps li { flex: 1; position: relative; font-size: 12px; color: var(--muted); padding-top: 18px; text-align: center; }
+  .steps li::before { content: ""; position: absolute; top: 5px; left: 0; right: 0; height: 2px; background: var(--border); }
+  .steps li:first-child::before { left: 50%; } .steps li:last-child::before { right: 50%; }
+  .steps li::after { content: ""; position: absolute; top: 0; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #fff; border: 2px solid var(--border); }
+  .steps li.done::before, .steps li.now::before { background: var(--crimson); }
+  .steps li.done::after { background: var(--crimson); border-color: var(--crimson); }
+  .steps li.now::after { border-color: var(--crimson); box-shadow: 0 0 0 4px rgba(196,18,31,.15); }
+  .steps li.now { color: var(--obsidian); font-weight: 600; }
+  .stage-banner { grid-column: 1 / -1; padding: 12px 14px; border-radius: 10px; font-weight: 600; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; margin-top: 22px; align-items: start; }
+  .layout aside { display: grid; gap: 16px; position: sticky; top: 16px; }
+  .side { padding: 20px; }
+  .side h3 { margin: 0 0 10px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .agent .n { font-weight: 600; font-size: 16px; }
+  .agent a { display: block; margin-top: 6px; text-decoration: none; font-size: 14px; word-break: break-word; }
+  .fees table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .fees td { padding: 6px 0; border-top: 1px solid var(--border); vertical-align: top; }
+  .fees tr:first-child td { border-top: 0; }
+  .fees td.amt { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 8px; }
+  .fees .m { font-size: 12px; color: var(--muted); }
+
+  /* Items */
+  .section-title { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 2px 10px; }
+  .section-title h2 { margin: 0; font-size: 22px; }
+  .cat { margin: 18px 2px 8px; }
+  .item { padding: 16px 18px; margin-bottom: 10px; }
+  .item .head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .item .name { font-weight: 600; }
+  .item .note { font-size: 13.5px; color: var(--charcoal); margin-top: 2px; }
+  .chip { flex: none; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .chip.missing { background: var(--red-bg); color: var(--crimson-dark); }
+  .chip.sent { background: var(--blue-bg); color: var(--blue); }
+  .chip.pending { background: var(--amber-bg); color: var(--amber); }
+  .chip.received { background: var(--green-bg); color: var(--green); }
+  .drop { margin-top: 12px; border: 1.5px dashed #CFCBC4; border-radius: 10px; padding: 14px; text-align: center; font-size: 13.5px; color: var(--muted); transition: background .15s, border-color .15s; }
+  .drop.over { background: #FBF3F3; border-color: var(--crimson); color: var(--obsidian); }
+  .drop .btn-link { font-size: 13.5px; }
+  .files { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+  .files li { display: flex; align-items: center; gap: 10px; font-size: 13px; background: var(--alabaster); border-radius: 8px; padding: 8px 10px; }
+  .files .fn { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .files .st { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .files .st.rejected { color: var(--crimson-dark); }
+  .files .tn { flex-basis: 100%; font-size: 12.5px; color: var(--crimson-dark); }
+  .files li { flex-wrap: wrap; }
+  .uploading { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  details.done-list { margin-top: 22px; }
+  details.done-list summary { cursor: pointer; font-weight: 600; padding: 6px 2px; }
+  .empty { padding: 40px 28px; text-align: center; }
+  .empty h1 { font-size: 26px; margin: 0 0 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--obsidian); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px); z-index: 10; }
+  .demo-flag { background: var(--amber-bg); color: var(--amber); text-align: center; font-size: 13px; padding: 6px 16px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 0 16px 28px; }
+
+  @media (max-width: 820px) {
+    .layout { grid-template-columns: 1fr; }
+    .layout aside { position: static; grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 560px) {
+    main { padding: 18px 16px 48px; }
+    header.top .in { padding: 12px 16px; }
+    .brand small { display: none; }
+    .who span { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 20px; }
+    .hero h1 { font-size: 24px; }
+    .due { text-align: left; }
+    .steps li { font-size: 0; }
+    .steps li.now { font-size: 11px; }
+    .layout aside { grid-template-columns: 1fr; }
+    .signin { margin: 20px auto; padding: 28px 22px; }
+  }
+</style>
+</head>
+<body>
+<div id="demoFlag" class="demo-flag hidden">Demo mode: sample data only. Nothing is sent to LevinKong.</div>
+<header class="top">
+  <div class="in">
+    <a class="brand" href="./"><b>Levin<span>Kong</span></b><small>Client Portal</small></a>
+    <div id="who" class="who hidden"><span id="whoEmail"></span><button id="signOut" class="btn-ghost">Sign out</button></div>
+  </div>
+</header>
+
+<main id="main">
+  <p class="muted" id="loading">Loading…</p>
+</main>
+<footer>Your documents are stored privately and are visible only to you and your LevinKong team.</footer>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+  // ?demo loads a pretend backend with sample data (clients/demo.js).
+  if (new URLSearchParams(location.search).has('demo')) document.write('<script src="demo.js"><\/script>');
+  else document.write('<script src="vendor/supabase-js-2.45.4.min.js"><\/script>');
+</script>
+<script>
+(function () {
+  'use strict';
+  const CFG = window.LK_CONFIG;
+  const sb = window.LK_DEMO_CLIENT || window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+  if (window.LK_DEMO_CLIENT) document.getElementById('demoFlag').classList.remove('hidden');
+
+  const STAGES = [
+    { id: 'collecting', label: 'Collecting documents' },
+    { id: 'review', label: 'Agent review' },
+    { id: 'submitted', label: 'Submitted to the building' },
+    { id: 'interview', label: 'Board interview' },
+    { id: 'approved', label: 'Approved' }
+  ];
+  const STAGE_TEXT = {
+    collecting: 'We’re gathering your documents.',
+    review: 'Your agent is reviewing your package.',
+    submitted: 'Your package has been submitted to the building.',
+    interview: 'Your board interview is being scheduled.',
+    approved: 'Congratulations, you’ve been approved!',
+    declined: 'This application has closed. Your agent will be in touch.',
+    closed: 'This file is closed.'
+  };
+  const ACCEPT = '.pdf,.jpg,.jpeg,.png,.heic,.heif,.gif,.webp,.tif,.tiff,.doc,.docx,.xls,.xlsx,.csv,.txt';
+  const ACCEPT_RE = /\.(pdf|jpe?g|png|hei[cf]|gif|webp|tiff?|docx?|xlsx?|csv|txt)$/i;
+
+  const $main = document.getElementById('main');
+  const state = { user: null, deals: [], dealId: null, status: null, uploads: [], busy: {} };
+
+  // ---------- helpers ----------
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtSize = (b) => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1024 / 1024).toFixed(1) + ' MB';
+  function parseDate(iso) { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+  function fmtDate(iso, opts) { const d = parseDate(iso); return d ? d.toLocaleDateString('en-US', opts || { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) : ''; }
+  function daysLeft(iso) { const d = parseDate(iso); if (!d) return null; const t = new Date(); t.setHours(0, 0, 0, 0); return Math.round((d - t) / 86400000); }
+  let toastTimer;
+  function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 4000); }
+  function safeName(name) {
+    const dot = name.lastIndexOf('.');
+    const base = (dot > 0 ? name.slice(0, dot) : name).normalize('NFKD').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^[._]+|_+$/g, '').slice(0, 80) || 'document';
+    const ext = dot > 0 ? name.slice(dot + 1).replace(/[^A-Za-z0-9]/g, '').slice(0, 8).toLowerCase() : '';
+    return ext ? base + '.' + ext : base;
+  }
+  function friendlyError(e) {
+    const m = (e && (e.message || e.error_description || e.msg)) || String(e || '');
+    if (/rate|too many|security purposes/i.test(m)) return 'Too many attempts. Please wait a minute and try again.';
+    if (/network|fetch/i.test(m)) return 'We couldn’t reach the server. Check your connection and try again.';
+    if (/exceeded the maximum|too large|payload/i.test(m)) return 'That file is too large (20 MB limit).';
+    return 'Something went wrong. Please try again, or contact your agent.';
+  }
+
+  // ---------- auth ----------
+  function renderSignIn(sentTo) {
+    document.getElementById('who').classList.add('hidden');
+    $main.innerHTML = `
+      <section class="card signin" aria-labelledby="siTitle">
+        <div class="eyebrow">Client Portal</div>
+        <h1 id="siTitle" class="serif">Welcome</h1>
+        <p class="muted" style="margin:0">Sign in to see your board package checklist and send documents securely.</p>
+        ${sentTo ? `
+          <div class="notice ok" role="status"><strong>Check your email.</strong><br>If <strong>${esc(sentTo)}</strong> has a LevinKong client account, a sign-in link is on its way. It works once and expires in an hour.</div>
+          <p class="fine muted">Didn’t get it? Check spam, or <button class="btn-link" id="again">try again</button>.</p>`
+        : `
+          <form id="siForm" novalidate>
+            <label for="email">Email address</label>
+            <input id="email" type="email" autocomplete="email" inputmode="email" required placeholder="you@example.com">
+            <button class="btn" id="siBtn" type="submit">Email me a sign-in link</button>
+            <div id="siMsg" class="notice err hidden" role="alert"></div>
+          </form>
+          <p class="fine muted">Use the email address your LevinKong agent invited. No password needed.</p>`}
+      </section>`;
+    if (sentTo) { document.getElementById('again').onclick = () => renderSignIn(); return; }
+    const form = document.getElementById('siForm');
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const email = document.getElementById('email').value.trim();
+      const msg = document.getElementById('siMsg');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { msg.textContent = 'Please enter a valid email address.'; msg.classList.remove('hidden'); return; }
+      const btn = document.getElementById('siBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname + location.search } });
+      // Uninvited addresses get the same message as invited ones, so the page never reveals who is a client.
+      if (error && !/signups? not allowed|not found|otp_disabled/i.test(error.message || '')) {
+        btn.disabled = false; btn.textContent = 'Email me a sign-in link';
+        msg.textContent = friendlyError(error); msg.classList.remove('hidden'); return;
+      }
+      renderSignIn(email);
+    };
+  }
+
+  document.getElementById('signOut').onclick = async () => { await sb.auth.signOut(); state.user = null; renderSignIn(); };
+
+  // ---------- data ----------
+  async function loadDeals() {
+    const { data, error } = await sb.rpc('my_client_deals');
+    if (error) throw error;
+    state.deals = data || [];
+    const want = new URLSearchParams(location.hash.slice(1)).get('deal');
+    if (!state.deals.some((d) => d.deal_id === state.dealId)) state.dealId = (state.deals.find((d) => d.deal_id === want) || state.deals[0] || {}).deal_id || null;
+  }
+  async function loadDeal() {
+    if (!state.dealId) { state.status = null; state.uploads = []; return; }
+    const [st, up] = await Promise.all([
+      sb.rpc('client_deal_status', { p_deal_id: state.dealId }),
+      sb.from('client_uploads').select('id,item_id,file_name,size_bytes,status,team_note,created_at,storage_path').eq('deal_id', state.dealId).order('created_at', { ascending: true })
+    ]);
+    if (st.error) throw st.error;
+    if (up.error) throw up.error;
+    state.status = st.data; state.uploads = up.data || [];
+  }
+  async function refresh(quiet) {
+    try { await loadDeals(); await loadDeal(); renderDeal(); }
+    catch (e) { if (!quiet) renderError(e); }
+  }
+
+  async function uploadFiles(itemId, fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    const key = itemId || '_other';
+    for (const f of files) {
+      if (f.size > CFG.maxFileBytes) { toast(`“${f.name}” is over 20 MB. Please send a smaller copy.`); continue; }
+      if (!ACCEPT_RE.test(f.name)) { toast(`“${f.name}” isn’t a supported file type. Use PDF, a photo, Word or Excel.`); continue; }
+      if (f.size === 0) { toast(`“${f.name}” is empty.`); continue; }
+      state.busy[key] = (state.busy[key] || 0) + 1; renderDeal();
+      const rand = Math.random().toString(36).slice(2, 8);
+      const path = `client-uploads/${state.dealId}/${state.user.id}/${Date.now()}-${rand}-${safeName(f.name)}`;
+      try {
+        const put = await sb.storage.from('documents').upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+        if (put.error) throw put.error;
+        const rec = await sb.from('client_uploads').insert({
+          deal_id: state.dealId, item_id: itemId || null, storage_path: path,
+          file_name: f.name.slice(0, 200), mime_type: f.type || 'application/octet-stream', size_bytes: f.size
+        });
+        if (rec.error) { await sb.storage.from('documents').remove([path]); throw rec.error; }
+        toast(`Sent “${f.name}” to your agent.`);
+      } catch (e) {
+        toast(friendlyError(e));
+      } finally {
+        state.busy[key]--;
+      }
+    }
+    try { await loadDeal(); } catch (e) { /* keep showing what we have */ }
+    renderDeal();
+  }
+
+  async function withdraw(id) {
+    const u = state.uploads.find((x) => x.id === id);
+    if (!u || u.status !== 'new') return;
+    if (!confirm(`Remove “${u.file_name}”? Your agent hasn’t filed it yet.`)) return;
+    const rm = await sb.storage.from('documents').remove([u.storage_path]);
+    const del = rm.error ? rm : await sb.from('client_uploads').delete().eq('id', id);
+    if (del.error) toast(friendlyError(del.error)); else toast(`Removed “${u.file_name}”.`);
+    await loadDeal(); renderDeal();
+  }
+
+  async function openFile(id) {
+    const u = state.uploads.find((x) => x.id === id);
+    if (!u) return;
+    // Open the tab now, while the click still counts, so pop-up blockers allow it.
+    const w = window.open('', '_blank');
+    if (w) w.opener = null;
+    const { data, error } = await sb.storage.from('documents').createSignedUrl(u.storage_path, 60);
+    if (error || !data) { if (w) w.close(); toast(friendlyError(error)); return; }
+    if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+  }
+
+  // ---------- rendering ----------
+  function renderError(e) {
+    console.error(e);
+    $main.innerHTML = `<section class="card empty"><h1 class="serif">We couldn’t load your file</h1><p class="muted">${esc(friendlyError(e))}</p><button class="btn" id="retry">Try again</button></section>`;
+    document.getElementById('retry').onclick = () => refresh();
+  }
+
+  function itemView(item) {
+    const mine = state.uploads.filter((u) => u.item_id === item.id);
+    const waiting = mine.some((u) => u.status === 'new');
+    let chip;
+    if (item.status === 'received') chip = '<span class="chip received">Received</span>';
+    else if (item.status === 'pending') chip = '<span class="chip pending">In review</span>';
+    else if (waiting) chip = '<span class="chip sent">Sent, awaiting review</span>';
+    else chip = '<span class="chip missing">Needed</span>';
+    const busy = state.busy[item.id] > 0;
+    const canAdd = item.status !== 'received';
+    return `
+      <article class="card item" data-item="${esc(item.id)}">
+        <div class="head">
+          <div><div class="name">${esc(item.name)}</div>${item.note ? `<div class="note">${esc(item.note)}</div>` : ''}</div>
+          ${chip}
+        </div>
+        ${filesView(mine)}
+        ${canAdd ? dropView(item.id, busy, mine.length ? 'Drag another file here or' : 'Drag a file here or') : ''}
+      </article>`;
+  }
+  function filesView(list) {
+    if (!list.length) return '';
+    return `<ul class="files">${list.map((u) => {
+      const st = u.status === 'new' ? 'Sent' : u.status === 'imported' ? 'Filed by your agent' : 'Returned';
+      return `<li>
+        <span class="fn"><button class="btn-link" data-open="${esc(u.id)}" title="Open">${esc(u.file_name)}</button></span>
+        <span class="st ${u.status === 'rejected' ? 'rejected' : ''}">${esc(st)} · ${esc(fmtSize(u.size_bytes || 0))}</span>
+        ${u.status === 'new' ? `<button class="btn-link" data-withdraw="${esc(u.id)}" aria-label="Remove ${esc(u.file_name)}">Remove</button>` : ''}
+        ${u.status === 'rejected' && u.team_note ? `<span class="tn">${esc(u.team_note)}</span>` : ''}
+      </li>`;
+    }).join('')}</ul>`;
+  }
+  function dropView(itemId, busy, lead) {
+    const id = 'f_' + Math.random().toString(36).slice(2, 9);
+    return `<div class="drop" data-drop="${esc(itemId || '')}">
+      ${busy ? '<span class="uploading">Uploading…</span>' : `${esc(lead)} <label for="${id}" class="btn-link" style="cursor:pointer">browse</label>`}
+      <input id="${id}" class="sr-only" type="file" multiple accept="${ACCEPT}" data-input="${esc(itemId || '')}">
+    </div>`;
+  }
+
+  function renderDeal() {
+    document.getElementById('who').classList.remove('hidden');
+    document.getElementById('whoEmail').textContent = state.user.email || '';
+    if (!state.deals.length || !state.status) {
+      $main.innerHTML = `<section class="card empty"><div class="eyebrow">Client Portal</div><h1 class="serif">No open files yet</h1>
+        <p class="muted">You’re signed in, but no board package has been shared with this email address yet. Your agent will let you know when it’s ready.</p></section>`;
+      return;
+    }
+    const s = state.status;
+    const items = s.items || [];
+    const done = items.filter((i) => i.status === 'received').length;
+    const open = items.filter((i) => i.status !== 'received');
+    const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+    const stIdx = STAGES.findIndex((x) => x.id === s.stage);
+    const closed = stIdx < 0;
+    const dl = daysLeft(s.dueDate);
+    const cats = [];
+    open.forEach((i) => { const c = i.category || 'Other documents'; if (!cats.includes(c)) cats.push(c); });
+    const other = state.uploads.filter((u) => !u.item_id || !items.some((i) => i.id === u.item_id));
+    const a = s.agent || {};
+    const agentEmail = a.email || CFG.supportEmail;
+
+    $main.innerHTML = `
+      ${state.deals.length > 1 ? `<nav class="dealpick" aria-label="Your files">${state.deals.map((d) => `<button data-deal="${esc(d.deal_id)}" aria-pressed="${d.deal_id === state.dealId}">${esc(d.address || 'Untitled')}${d.unit ? ', ' + esc(d.unit) : ''}</button>`).join('')}</nav>` : ''}
+      <section class="card hero">
+        <div>
+          <div class="eyebrow">${esc(s.buildingType || 'Board package')}</div>
+          <h1 class="serif">${esc(s.address || 'Your board package')}</h1>
+          ${s.unit ? `<div class="sub">Unit ${esc(s.unit)}</div>` : ''}
+        </div>
+        ${s.dueDate && !closed && s.stage !== 'approved' ? `<div class="due"><div class="eyebrow">Package due</div><div class="d">${esc(fmtDate(s.dueDate, { month: 'long', day: 'numeric', year: 'numeric' }))}</div>
+          <div class="left ${dl != null && dl <= 7 ? 'soon' : ''}">${dl == null ? '' : dl > 1 ? dl + ' days left' : dl === 1 ? 'Tomorrow' : dl === 0 ? 'Today' : 'Past due'}</div></div>` : '<div></div>'}
+        ${closed
+          ? `<div class="stage-banner" style="background:var(--alabaster)">${esc(STAGE_TEXT[s.stage] || '')}</div>`
+          : `<ol class="steps" aria-label="Progress">${STAGES.map((x, i) => `<li class="${i < stIdx ? 'done' : i === stIdx ? 'now' : ''}" ${i === stIdx ? 'aria-current="step"' : ''}>${esc(x.label)}</li>`).join('')}</ol>
+             <div class="progress"><div class="row"><strong>${done} of ${items.length} documents received</strong><span class="muted">${esc(STAGE_TEXT[s.stage] || '')}</span></div>
+             <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="Documents received"><i style="width:${pct}%"></i></div></div>`}
+      </section>
+
+      <div class="layout">
+        <section aria-labelledby="openTitle">
+          <div class="section-title"><h2 id="openTitle" class="serif">${open.length ? 'What we still need' : 'All documents received'}</h2>
+            <span class="muted" style="font-size:13px">${open.length ? open.length + ' open item' + (open.length === 1 ? '' : 's') : ''}</span></div>
+          ${open.length ? '' : '<div class="card item"><div class="name">Thank you, we have everything on the checklist.</div><div class="note">Your agent will reach out if anything else is needed.</div></div>'}
+          ${cats.map((c) => `<div class="cat eyebrow">${esc(c)}</div>${open.filter((i) => (i.category || 'Other documents') === c).map(itemView).join('')}`).join('')}
+
+          <div class="cat eyebrow">Anything else</div>
+          <article class="card item">
+            <div class="head"><div><div class="name">Send another document</div><div class="note">Something your agent asked for that isn’t listed above.</div></div></div>
+            ${filesView(other)}
+            ${dropView(null, state.busy._other > 0, 'Drag a file here or')}
+          </article>
+
+          ${done ? `<details class="done-list"><summary>Received (${done})</summary>${items.filter((i) => i.status === 'received').map(itemView).join('')}</details>` : ''}
+        </section>
+
+        <aside>
+          <div class="card side agent">
+            <h3>Your agent</h3>
+            <div class="n">${esc(a.name || 'LevinKong')}</div>
+            ${a.title ? `<div class="muted" style="font-size:13px">${esc(a.title)}</div>` : ''}
+            ${agentEmail ? `<a href="mailto:${esc(agentEmail)}">${esc(agentEmail)}</a>` : ''}
+            ${a.phone ? `<a href="tel:${esc(a.phone.replace(/[^0-9+]/g, ''))}">${esc(a.phone)}</a>` : ''}
+          </div>
+          ${(s.fees || []).length ? `<div class="card side fees"><h3>Building fees</h3><table>${s.fees.map((f) => `<tr><td>${esc(f.name)}${f.method ? `<div class="m">${esc(f.method)}</div>` : ''}</td><td class="amt">${esc(f.amount)}</td></tr>`).join('')}</table></div>` : ''}
+        </aside>
+      </div>`;
+    wire();
+  }
+
+  function wire() {
+    $main.querySelectorAll('[data-deal]').forEach((b) => b.onclick = async () => {
+      state.dealId = b.dataset.deal; history.replaceState(null, '', '#deal=' + encodeURIComponent(state.dealId));
+      try { await loadDeal(); renderDeal(); } catch (e) { renderError(e); }
+    });
+    $main.querySelectorAll('[data-input]').forEach((inp) => inp.onchange = () => { const f = inp.files; uploadFiles(inp.dataset.input || null, f); });
+    $main.querySelectorAll('[data-drop]').forEach((z) => {
+      z.ondragover = (e) => { e.preventDefault(); z.classList.add('over'); };
+      z.ondragleave = () => z.classList.remove('over');
+      z.ondrop = (e) => { e.preventDefault(); z.classList.remove('over'); uploadFiles(z.dataset.drop || null, e.dataTransfer.files); };
+    });
+    $main.querySelectorAll('[data-withdraw]').forEach((b) => b.onclick = () => withdraw(b.dataset.withdraw));
+    $main.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openFile(b.dataset.open));
+  }
+  // A file dropped outside a drop zone would otherwise open in the browser and leave the page.
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('drop', (e) => e.preventDefault());
+
+  // ---------- start ----------
+  async function start(session) {
+    if (!session) { state.user = null; renderSignIn(); return; }
+    if (state.user && state.user.id === session.user.id) return;
+    state.user = session.user;
+    $main.innerHTML = '<p class="muted">Loading your file…</p>';
+    await refresh();
+  }
+  sb.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_OUT') { state.user = null; renderSignIn(); }
+    else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') setTimeout(() => start(session), 0);
+  });
+  // Pick up changes the team made while the tab was in the background.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user) refresh(true); });
+  setInterval(() => { if (!document.hidden && state.user) refresh(true); }, 120000);
+})();
+</script>
+</body>
+</html>
