@@ -42,7 +42,7 @@ grant execute on function storage.foldername(text) to anon, authenticated, servi
 
 create publication supabase_realtime;
 
--- Supabase's default: API roles get table privileges; RLS does the filtering.
+-- Newer Supabase projects do NOT grant the API roles access to new tables,
+-- so the migrations must grant it explicitly. Mirror that strict default here.
 grant usage on schema public to anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+alter default privileges in schema public revoke execute on functions from public;

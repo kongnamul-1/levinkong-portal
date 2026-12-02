@@ -11,7 +11,7 @@ The backend is [Supabase](https://supabase.com) (Postgres database, logins, priv
 
 ## Status
 
-- [x] Database schema and access rules (`supabase/migrations/0001_init.sql`)
+- [x] Database schema and access rules (`supabase/migrations/`)
 - [x] Automated tests for the access rules (`supabase/tests/`)
 - [ ] Client page
 - [ ] Team portal moved from claude.ai onto Supabase
@@ -36,7 +36,7 @@ The tests run on a plain local Postgres 16 with a small stand-in for Supabase's 
 
 ```bash
 createdb lktest
-cat supabase/tests/local_supabase_stub.sql supabase/migrations/0001_init.sql supabase/tests/rls_test.sql | psql -v ON_ERROR_STOP=1 -d lktest
+cat supabase/tests/local_supabase_stub.sql supabase/migrations/*.sql supabase/tests/rls_test.sql | psql -v ON_ERROR_STOP=1 -d lktest
 ```
 
 The last line printed should be `ALL ACCESS-RULE TESTS PASSED`. Any broken rule stops the run with a `FAIL:` message.
@@ -45,7 +45,7 @@ The last line printed should be `ALL ACCESS-RULE TESTS PASSED`. Any broken rule 
 
 1. Create a project at supabase.com (region: US East). The Pro plan is recommended for client documents; free projects pause after a week of inactivity.
 2. **Authentication → Providers → Email:** keep it on. **Authentication → Sign In / Up:** turn **off** "Allow new users to sign up", so only invited people can log in.
-3. **SQL Editor:** run `supabase/migrations/0001_init.sql`.
+3. **SQL Editor:** run each file in `supabase/migrations/` in order (`0001_init.sql`, then `0002_grants.sql`), each as its own query.
 4. Invite each team member (**Authentication → Users → Invite user**), then promote them in the SQL Editor:
 
    ```sql
