@@ -59,7 +59,7 @@ The run should print `ALL ACCESS-RULE TESTS PASSED` and finish with `ALL FORM AC
 
 ### On the live project
 
-Paste `supabase/tests/live_check.sql` into the Supabase **SQL Editor** and click **Run**. It acts as a team member, three clients and a signed-out visitor against the real rules, then undoes everything it created. The last row of the result should read `ALL 55 CHECKS PASSED`.
+Paste `supabase/tests/live_check.sql` into the Supabase **SQL Editor** and click **Run**. It acts as a team member, three clients and a signed-out visitor against the real rules, then undoes everything it created. The last row of the result should read `ALL 75 CHECKS PASSED`.
 
 ## Setting up Supabase (once)
 

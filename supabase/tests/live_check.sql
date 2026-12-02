@@ -61,6 +61,10 @@ declare
   alice constant text := '1c0e57a0-0000-4000-8000-0000000000a1';
   carol constant text := '1c0e57a0-0000-4000-8000-0000000000c1';
   bob   constant text := '1c0e57a0-0000-4000-8000-0000000000b1';
+  f1    constant uuid := '1c0e57a0-0000-4000-8000-0000000000f1';
+  f2    constant uuid := '1c0e57a0-0000-4000-8000-0000000000f2';
+  f3    constant uuid := '1c0e57a0-0000-4000-8000-0000000000f3';
+  bob_up uuid;
   ok text[] := '{}';
   outcome text;
   s jsonb;
@@ -188,6 +192,60 @@ begin
     delete from public.client_uploads;
     get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Alice cannot withdraw an upload once filed');
     n := pg_temp.try_file_delete();  ok := ok || pg_temp.chk(n <= 0, 'Alice cannot delete a file once filed' || case when n < 0 then ' (blocked by Supabase)' else '' end);
+
+    -- ---------- DOCUMENTS AND FORMS sent to clients ----------
+    perform pg_temp.act_as(team);
+    select id into bob_up from public.client_uploads where file_name = 'bob.pdf';
+    insert into public.client_forms (id, deal_id, item_id, kind, title, storage_path, file_name, is_fillable, fields, prefill) values
+      (f1, 'lktest-d1', 'r1', 'form', 'Application (Alice only)', 'client-shares/lktest-d1/' || f1 || '/app.pdf', 'app.pdf', true,
+       '[{"name":"ssn","label":"SSN","type":"text"}]', '{"address":"123 Test Avenue"}'),
+      (f2, 'lktest-d1', null, 'document', 'House rules (Alice and Carol)', 'client-shares/lktest-d1/' || f2 || '/rules.pdf', 'rules.pdf', false, '[]', '{}'),
+      (f3, 'lktest-d2', null, 'form', 'Bob''s form', 'client-shares/lktest-d2/' || f3 || '/bob.pdf', 'bob.pdf', true, '[]', '{}');
+    insert into public.client_form_recipients (form_id, user_id) values
+      (f1, alice::uuid), (f2, alice::uuid), (f2, carol::uuid), (f3, bob::uuid);
+    insert into storage.objects (bucket_id, name) values
+      ('documents', 'client-shares/lktest-d1/' || f1 || '/app.pdf'),
+      ('documents', 'client-shares/lktest-d1/' || f2 || '/rules.pdf'),
+      ('documents', 'client-shares/lktest-d2/' || f3 || '/bob.pdf');
+    ok := array_append(ok, 'Team can send forms and documents to chosen clients');
+    ok := ok || pg_temp.must_fail($$insert into public.client_forms (deal_id, title, storage_path, file_name) values ('lktest-d1', 'x', 'client-uploads/lktest-d1/x.pdf', 'x.pdf')$$,
+                                  'A shared file must live in its own client-shares folder');
+
+    perform pg_temp.act_as(alice);
+    select count(*) into n from public.client_forms;  ok := ok || pg_temp.chk(n = 2, 'Alice sees the 2 items sent to her');
+    select count(*) into n from storage.objects where name like 'client-shares/%';  ok := ok || pg_temp.chk(n = 2, 'Alice can open only the files sent to her');
+    insert into public.client_form_responses (form_id, answers) values (f1, '{"ssn":"123-45-6789"}');
+    update public.client_form_responses set answers = '{"ssn":"123-45-6780"}', submitted_at = now() where form_id = f1;
+    get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 1, 'Alice can save and submit her answers');
+    ok := ok || pg_temp.must_fail(format('insert into public.client_form_responses (form_id, answers) values (%L, ''{}'')', f3), 'Alice cannot answer Bob''s form');
+    ok := ok || pg_temp.must_fail(format('insert into public.client_form_responses (form_id, user_id, answers) values (%L, %L, ''{}'')', f2, carol), 'Alice cannot answer in Carol''s name');
+    ok := ok || pg_temp.must_fail(format('insert into public.client_form_recipients (form_id, user_id) values (%L, auth.uid())', f3), 'Alice cannot add herself to Bob''s form');
+    ok := ok || pg_temp.must_fail(format('update public.client_form_responses set upload_id = %L', bob_up), 'Alice cannot attach Bob''s upload to her answers');
+    update public.client_forms set title = 'changed';
+    get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Alice cannot edit a form');
+
+    perform pg_temp.act_as(carol);
+    select count(*) into n from public.client_forms;           ok := ok || pg_temp.chk(n = 1, 'Carol (same deal) sees only what was sent to her');
+    select count(*) into n from public.client_form_responses;  ok := ok || pg_temp.chk(n = 0, 'Carol cannot see Alice''s answers');
+    select count(*) into n from storage.objects where name like 'client-shares/%';  ok := ok || pg_temp.chk(n = 1, 'Carol cannot open the form sent only to Alice');
+
+    perform pg_temp.act_as(bob);
+    select count(*) into n from public.client_forms;  ok := ok || pg_temp.chk(n = 1, 'Bob sees only his own form');
+    select count(*) into n from storage.objects where name like 'client-shares/lktest-d1/%';  ok := ok || pg_temp.chk(n = 0, 'Bob cannot open deal 1''s shared files');
+
+    perform pg_temp.act_as(null);
+    ok := ok || pg_temp.must_fail($$select count(*) from public.client_forms$$, 'Signed-out visitor cannot read forms');
+    ok := ok || pg_temp.must_fail($$select count(*) from public.client_form_responses$$, 'Signed-out visitor cannot read answers');
+
+    perform pg_temp.act_as(team);
+    select count(*) into n from public.client_form_responses where form_id = f1;  ok := ok || pg_temp.chk(n = 1, 'Team sees client answers');
+    update public.client_forms set status = 'completed' where id = f1;
+    update public.client_forms set status = 'withdrawn' where id = f2;
+
+    perform pg_temp.act_as(alice);
+    update public.client_form_responses set answers = '{"ssn":"changed"}';
+    get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Answers are locked once the team completes a form');
+    select count(*) into n from storage.objects where name like '%rules.pdf';  ok := ok || pg_temp.chk(n = 0, 'A withdrawn document disappears for the client');
 
     raise exception 'LKTEST_DONE';
   exception when others then
