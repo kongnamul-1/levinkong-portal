@@ -41,6 +41,10 @@ cat supabase/tests/local_supabase_stub.sql supabase/migrations/*.sql supabase/te
 
 The last line printed should be `ALL ACCESS-RULE TESTS PASSED`. Any broken rule stops the run with a `FAIL:` message.
 
+### On the live project
+
+Paste `supabase/tests/live_check.sql` into the Supabase **SQL Editor** and click **Run**. It acts as a team member, three clients and a signed-out visitor against the real rules, then undoes everything it created. The last row of the result should read `ALL 55 CHECKS PASSED`.
+
 ## Setting up Supabase (once)
 
 1. Create a project at supabase.com (region: US East). The Pro plan is recommended for client documents; free projects pause after a week of inactivity.
