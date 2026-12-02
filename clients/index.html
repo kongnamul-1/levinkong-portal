@@ -126,7 +126,41 @@
   .empty { padding: 40px 28px; text-align: center; }
   .empty h1 { font-size: 26px; margin: 0 0 8px; }
 
-  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--obsidian); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px); z-index: 10; }
+  /* Documents and forms from the agent */
+  .shared { padding: 16px 18px; margin-bottom: 10px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+  .shared .ico { width: 40px; height: 48px; border-radius: 6px; background: var(--alabaster); border: 1px solid var(--border); display: grid; place-items: center; font-size: 10px; font-weight: 700; color: var(--crimson); letter-spacing: .04em; }
+  .shared .meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .shared .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .btn.sm { padding: 8px 14px; font-size: 13.5px; border-radius: 8px; }
+  .btn-outline { background: #fff; color: var(--obsidian); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 13.5px; font-weight: 600; }
+  .btn-outline:hover { border-color: var(--obsidian); }
+  .linked { margin-top: 10px; font-size: 13.5px; background: var(--blue-bg); color: var(--blue); border-radius: 8px; padding: 8px 12px; }
+  .linked .btn-link { color: var(--blue); font-size: 13.5px; text-decoration: underline; }
+  .shared .drop { grid-column: 1 / -1; margin-top: 0; }
+  .overlay { position: fixed; inset: 0; background: rgba(28,28,31,.45); z-index: 20; display: flex; justify-content: center; align-items: flex-start; padding: 32px 16px 0; overflow-y: auto; }
+  /* Bottom space comes from the panel's margin, not the overlay's padding, so the sticky button bar sits flush with the screen edge. */
+  .panel { background: #fff; width: 100%; max-width: 720px; margin-bottom: 32px; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0,0,0,.25); display: flex; flex-direction: column; }
+  .panel header { padding: 22px 24px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+  .panel header h2 { margin: 2px 0 0; font-size: 24px; }
+  .panel .x { background: none; border: 0; font-size: 26px; line-height: 1; color: var(--muted); padding: 0 4px; }
+  .panel .body { padding: 18px 24px 8px; }
+  .panel .intro { font-size: 14px; color: var(--charcoal); margin: 0 0 12px; white-space: pre-line; }
+  .panel .tip { font-size: 13px; background: var(--alabaster); border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; }
+  .q { padding: 12px 0; border-top: 1px solid var(--border); }
+  .q:first-of-type { border-top: 0; }
+  .q label.l { display: block; font-weight: 600; font-size: 14px; }
+  .q .req { color: var(--crimson); }
+  .q .help { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .q input[type=text], .q select { margin-top: 6px; width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; }
+  .q input:focus, .q select:focus { outline: 2px solid var(--crimson); outline-offset: 1px; border-color: transparent; }
+  .q .cb { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 14px; }
+  .q .cb input { width: 18px; height: 18px; accent-color: var(--crimson); }
+  .q.err input, .q.err select { border-color: var(--crimson); }
+  .q .from { display: inline-block; font-size: 11px; font-weight: 600; color: var(--blue); background: var(--blue-bg); border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 1px; }
+  .page-h { margin: 18px 0 2px; }
+  .panel footer { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--border); padding: 14px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-radius: 0 0 var(--radius) var(--radius); }
+  .panel footer .count { flex: 1; font-size: 13px; color: var(--muted); min-width: 140px; }
+  .toast { z-index: 30; position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--obsidian); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100% - 32px); z-index: 10; }
   .demo-flag { background: var(--amber-bg); color: var(--amber); text-align: center; font-size: 13px; padding: 6px 16px; }
   footer { text-align: center; font-size: 12px; color: var(--muted); padding: 0 16px 28px; }
 
@@ -135,6 +169,9 @@
     .layout aside { position: static; grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 560px) {
+    .overlay { padding: 0; }
+    .panel { border-radius: 0; min-height: 100%; }
+    .panel header, .panel .body, .panel footer { padding-left: 16px; padding-right: 16px; }
     main { padding: 18px 16px 48px; }
     header.top .in { padding: 12px 16px; }
     .brand small { display: none; }
@@ -199,7 +236,17 @@
   const ACCEPT_RE = /\.(pdf|jpe?g|png|hei[cf]|gif|webp|tiff?|docx?|xlsx?|csv|txt)$/i;
 
   const $main = document.getElementById('main');
-  const state = { user: null, deals: [], dealId: null, status: null, uploads: [], busy: {} };
+  const state = { user: null, deals: [], dealId: null, status: null, uploads: [], forms: [], responses: {}, busy: {} };
+
+  // PDF tools load only when someone fills in or previews a form.
+  let pdfReady = null;
+  function loadScript(src) { return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('network: could not load ' + src)); document.head.appendChild(el); }); }
+  function ensurePdf() {
+    if (window.PDFLib && window.LKPdf) return Promise.resolve();
+    if (!pdfReady) pdfReady = Promise.all([window.PDFLib ? null : loadScript('vendor/pdf-lib-1.17.1.min.js'), window.LKPdf ? null : loadScript('pdf-fill.js')]).catch((e) => { pdfReady = null; throw e; });
+    return pdfReady;
+  }
+  window.LK_ensurePdf = ensurePdf;
 
   // ---------- helpers ----------
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -272,14 +319,21 @@
     if (!state.deals.some((d) => d.deal_id === state.dealId)) state.dealId = (state.deals.find((d) => d.deal_id === want) || state.deals[0] || {}).deal_id || null;
   }
   async function loadDeal() {
-    if (!state.dealId) { state.status = null; state.uploads = []; return; }
-    const [st, up] = await Promise.all([
+    if (!state.dealId) { state.status = null; state.uploads = []; state.forms = []; state.responses = {}; return; }
+    const [st, up, fm, rs] = await Promise.all([
       sb.rpc('client_deal_status', { p_deal_id: state.dealId }),
-      sb.from('client_uploads').select('id,item_id,file_name,size_bytes,status,team_note,created_at,storage_path').eq('deal_id', state.dealId).order('created_at', { ascending: true })
+      sb.from('client_uploads').select('id,item_id,file_name,size_bytes,status,team_note,created_at,storage_path').eq('deal_id', state.dealId).order('created_at', { ascending: true }),
+      sb.from('client_forms').select('id,item_id,kind,title,instructions,storage_path,file_name,is_fillable,fields,prefill,status,created_at').eq('deal_id', state.dealId).order('created_at', { ascending: true }),
+      sb.from('client_form_responses').select('form_id,answers,submitted_at,upload_id,updated_at')
     ]);
     if (st.error) throw st.error;
     if (up.error) throw up.error;
     state.status = st.data; state.uploads = up.data || [];
+    // Forms are optional: if they can't be loaded, the rest of the page still works.
+    if (fm.error) console.warn('forms unavailable', fm.error);
+    state.forms = fm.error ? [] : (fm.data || []).filter((f) => f.status !== 'withdrawn');
+    state.responses = {};
+    if (!rs.error) (rs.data || []).forEach((r) => { state.responses[r.form_id] = r; });
   }
   async function refresh(quiet) {
     try { await loadDeals(); await loadDeal(); renderDeal(); }
@@ -295,16 +349,8 @@
       if (!ACCEPT_RE.test(f.name)) { toast(`“${f.name}” isn’t a supported file type. Use PDF, a photo, Word or Excel.`); continue; }
       if (f.size === 0) { toast(`“${f.name}” is empty.`); continue; }
       state.busy[key] = (state.busy[key] || 0) + 1; renderDeal();
-      const rand = Math.random().toString(36).slice(2, 8);
-      const path = `client-uploads/${state.dealId}/${state.user.id}/${Date.now()}-${rand}-${safeName(f.name)}`;
       try {
-        const put = await sb.storage.from('documents').upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
-        if (put.error) throw put.error;
-        const rec = await sb.from('client_uploads').insert({
-          deal_id: state.dealId, item_id: itemId || null, storage_path: path,
-          file_name: f.name.slice(0, 200), mime_type: f.type || 'application/octet-stream', size_bytes: f.size
-        });
-        if (rec.error) { await sb.storage.from('documents').remove([path]); throw rec.error; }
+        await putFile(itemId, f);
         toast(`Sent “${f.name}” to your agent.`);
       } catch (e) {
         toast(friendlyError(e));
@@ -314,6 +360,20 @@
     }
     try { await loadDeal(); } catch (e) { /* keep showing what we have */ }
     renderDeal();
+  }
+
+  // Stores one file in the client's own folder and records it. Returns the upload id.
+  async function putFile(itemId, f) {
+    const rand = Math.random().toString(36).slice(2, 8);
+    const path = `client-uploads/${state.dealId}/${state.user.id}/${Date.now()}-${rand}-${safeName(f.name)}`;
+    const put = await sb.storage.from('documents').upload(path, f, { contentType: f.type || 'application/octet-stream', upsert: false });
+    if (put.error) throw put.error;
+    const rec = await sb.from('client_uploads').insert({
+      deal_id: state.dealId, item_id: itemId || null, storage_path: path,
+      file_name: f.name.slice(0, 200), mime_type: f.type || 'application/octet-stream', size_bytes: f.size
+    }).select('id').single();
+    if (rec.error) { await sb.storage.from('documents').remove([path]); throw rec.error; }
+    return rec.data.id;
   }
 
   async function withdraw(id) {
@@ -335,6 +395,185 @@
     const { data, error } = await sb.storage.from('documents').createSignedUrl(u.storage_path, 60);
     if (error || !data) { if (w) w.close(); toast(friendlyError(error)); return; }
     if (w) w.location.href = data.signedUrl; else location.href = data.signedUrl;
+  }
+
+  // ---------- documents and forms from the agent ----------
+  const formById = (id) => state.forms.find((f) => f.id === id);
+  const askFields = (f) => (f.fields || []).filter((x) => x.ask !== false);
+  const hasValue = (v) => !(v === undefined || v === null || v === '' || v === false);
+
+  async function signedUrl(f, download) {
+    const { data, error } = await sb.storage.from('documents').createSignedUrl(f.storage_path, 120, download ? { download: f.file_name } : undefined);
+    if (error || !data) throw error || new Error('no url');
+    return data.signedUrl;
+  }
+  async function downloadShared(id) {
+    const f = formById(id); if (!f) return;
+    try { const url = await signedUrl(f, true); const a = document.createElement('a'); a.href = url; a.download = f.file_name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (e) { toast(friendlyError(e)); }
+  }
+  async function blankBytes(f) {
+    const res = await fetch(await signedUrl(f, false));
+    if (!res.ok) throw new Error('network: file download failed');
+    return new Uint8Array(await res.arrayBuffer());
+  }
+  async function buildFilled(f, answers) {
+    await ensurePdf();
+    const values = Object.assign({}, f.prefill || {}, answers || {});
+    const out = await window.LKPdf.fill(await blankBytes(f), { isFillable: f.is_fillable, fields: f.fields || [], values });
+    return out.bytes;
+  }
+
+  async function saveResponse(formId, answers, extra) {
+    const existing = state.responses[formId];
+    const payload = Object.assign({ answers }, extra || {});
+    const res = existing
+      ? await sb.from('client_form_responses').update(Object.assign({ updated_at: new Date().toISOString() }, payload)).eq('form_id', formId).eq('user_id', state.user.id)
+      : await sb.from('client_form_responses').insert(Object.assign({ form_id: formId }, payload));
+    if (res.error) throw res.error;
+  }
+
+  let panel = null; // { formId, dirty }
+  function closePanel(force) {
+    if (!panel) return;
+    if (!force && panel.dirty && !confirm('Close without saving your answers?')) return;
+    document.getElementById('formPanel')?.remove();
+    document.body.style.overflow = '';
+    const back = document.querySelector(`[data-fill="${panel.formId}"]`);
+    panel = null;
+    if (back) back.focus();
+  }
+  function openForm(id) {
+    const f = formById(id); if (!f) return;
+    const r = state.responses[id];
+    const qs = askFields(f);
+    const val = (q) => { const a = r && r.answers; if (a && q.name in a) return a[q.name]; return (f.prefill || {})[q.name]; };
+    const fromAgent = (q) => !(r && r.answers && q.name in r.answers) && hasValue((f.prefill || {})[q.name]);
+    const pages = [...new Set(qs.map((q) => q.page || 1))];
+    const qHtml = (q, i) => {
+      const v = val(q), idq = 'q_' + i;
+      const lbl = `<label class="l" for="${idq}">${esc(q.label || q.name)}${q.required ? ' <span class="req" aria-hidden="true">*</span>' : ''}${fromAgent(q) ? '<span class="from">From your agent</span>' : ''}</label>${q.help ? `<div class="help">${esc(q.help)}</div>` : ''}`;
+      let input;
+      if (q.type === 'checkbox') input = `<label class="cb"><input id="${idq}" type="checkbox" data-q="${esc(q.name)}" ${v === true || v === 'true' ? 'checked' : ''}> Yes</label>`;
+      else if ((q.type === 'dropdown' || q.type === 'radio') && (q.options || []).length) input = `<select id="${idq}" data-q="${esc(q.name)}" ${q.required ? 'required' : ''}><option value="">Choose…</option>${q.options.map((o) => `<option ${String(v) === String(o) ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      else input = `<input id="${idq}" type="text" data-q="${esc(q.name)}" value="${esc(v == null ? '' : v)}" ${q.required ? 'required aria-required="true"' : ''} autocomplete="off">`;
+      return `<div class="q">${q.type === 'checkbox' ? `<div class="l" style="font-weight:600;font-size:14px">${esc(q.label || q.name)}${q.required ? ' <span class="req">*</span>' : ''}</div>${q.help ? `<div class="help">${esc(q.help)}</div>` : ''}` : lbl}${input}</div>`;
+    };
+    let idx = 0;
+    const body = pages.map((pg) => `${pages.length > 1 ? `<div class="eyebrow page-h">Page ${pg}</div>` : ''}${qs.filter((q) => (q.page || 1) === pg).map((q) => qHtml(q, idx++)).join('')}`).join('');
+    const wrap = document.createElement('div');
+    wrap.id = 'formPanel'; wrap.className = 'overlay';
+    wrap.innerHTML = `
+      <div class="panel" role="dialog" aria-modal="true" aria-labelledby="fpTitle">
+        <header><div><div class="eyebrow">Form from your agent</div><h2 id="fpTitle" class="serif">${esc(f.title)}</h2></div><button class="x" id="fpClose" aria-label="Close">×</button></header>
+        <div class="body">
+          ${f.instructions ? `<p class="intro">${esc(f.instructions)}</p>` : ''}
+          ${Object.keys(f.prefill || {}).length ? '<div class="tip">Answers marked <span class="from" style="margin:0">From your agent</span> were filled in for you. Please check them and correct anything that’s wrong.</div>' : ''}
+          ${qs.length ? body : '<p class="muted">There are no questions to answer on this form. Download it, sign it, and upload the signed copy.</p>'}
+        </div>
+        <footer>
+          <span class="count" id="fpCount"></span>
+          <button class="btn-outline" id="fpSave">Save for later</button>
+          <button class="btn-outline" id="fpPreview">Preview PDF</button>
+          <button class="btn sm" id="fpSubmit">${r && r.submitted_at ? 'Resubmit' : 'Submit to your agent'}</button>
+        </footer>
+      </div>`;
+    document.body.appendChild(wrap);
+    document.body.style.overflow = 'hidden';
+    panel = { formId: id, dirty: false };
+    const collect = () => {
+      const a = {};
+      wrap.querySelectorAll('[data-q]').forEach((el) => { a[el.dataset.q] = el.type === 'checkbox' ? el.checked : el.value.trim(); });
+      return a;
+    };
+    const count = () => {
+      const a = collect();
+      const need = qs.filter((q) => q.required);
+      const left = need.filter((q) => !hasValue(a[q.name])).length;
+      const answered = qs.filter((q) => hasValue(a[q.name])).length;
+      document.getElementById('fpCount').textContent = `${answered} of ${qs.length} answered` + (left ? ` · ${left} required left` : '');
+    };
+    count();
+    wrap.addEventListener('input', () => { panel.dirty = true; count(); wrap.querySelectorAll('.q.err').forEach((q) => { const el = q.querySelector('[data-q]'); if (el && hasValue(el.type === 'checkbox' ? el.checked : el.value.trim())) q.classList.remove('err'); }); });
+    wrap.addEventListener('mousedown', (e) => { if (e.target === wrap) closePanel(); });
+    wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePanel(); });
+    document.getElementById('fpClose').onclick = () => closePanel();
+    const busy = (btn, on, text) => { wrap.querySelectorAll('footer button').forEach((b) => { b.disabled = on; }); if (text) btn.textContent = text; };
+
+    document.getElementById('fpSave').onclick = async (e) => {
+      const btn = e.currentTarget; busy(btn, true, 'Saving…');
+      try { await saveResponse(id, collect()); panel.dirty = false; toast('Saved. You can finish it later.'); closePanel(true); await loadDeal(); renderDeal(); }
+      catch (err) { toast(friendlyError(err)); busy(btn, false, 'Save for later'); }
+    };
+    document.getElementById('fpPreview').onclick = async (e) => {
+      const btn = e.currentTarget, w = window.open('', '_blank'); busy(btn, true, 'Preparing…');
+      try {
+        const bytes = await buildFilled(f, collect());
+        const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+        if (w) w.location.href = url; else location.href = url;
+      } catch (err) { if (w) w.close(); toast(friendlyError(err)); }
+      busy(btn, false, 'Preview PDF');
+    };
+    document.getElementById('fpSubmit').onclick = async (e) => {
+      const btn = e.currentTarget, label = btn.textContent, a = collect();
+      const missing = qs.filter((q) => q.required && !hasValue(a[q.name]));
+      wrap.querySelectorAll('.q').forEach((el) => el.classList.remove('err'));
+      if (missing.length) {
+        missing.forEach((q) => { const el = wrap.querySelector(`[data-q="${CSS.escape(q.name)}"]`); if (el) el.closest('.q').classList.add('err'); });
+        const first = wrap.querySelector('.q.err [data-q]'); if (first) first.focus();
+        toast(`Please answer the ${missing.length === 1 ? 'required question' : missing.length + ' required questions'} marked *.`);
+        return;
+      }
+      busy(btn, true, 'Preparing your PDF…');
+      try {
+        const bytes = await buildFilled(f, a);
+        btn.textContent = 'Sending…';
+        const name = `${f.title.replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Form'} - completed.pdf`;
+        const uploadId = await putFile(f.item_id, new File([bytes], name, { type: 'application/pdf' }));
+        const prev = state.responses[id];
+        await saveResponse(id, a, { submitted_at: new Date().toISOString(), upload_id: uploadId });
+        // A resubmission replaces the earlier copy if the team hasn't filed it yet.
+        const old = prev && prev.upload_id && state.uploads.find((u) => u.id === prev.upload_id && u.status === 'new');
+        if (old) { const rm = await sb.storage.from('documents').remove([old.storage_path]); if (!rm.error) await sb.from('client_uploads').delete().eq('id', old.id); }
+        panel.dirty = false; closePanel(true);
+        toast(`Submitted “${f.title}”. Your agent will review it.`);
+        await loadDeal(); renderDeal();
+      } catch (err) { toast(friendlyError(err)); busy(btn, false, label); }
+    };
+    const firstInput = wrap.querySelector('[data-q]') || document.getElementById('fpClose');
+    firstInput.focus();
+  }
+
+  function sharedView(f) {
+    const r = state.responses[f.id];
+    const item = (state.status.items || []).find((i) => i.id === f.item_id);
+    let chip = '', actions = '', extra = '';
+    if (f.kind === 'form') {
+      const n = askFields(f).length;
+      if (f.status === 'completed') chip = '<span class="chip received">Completed</span>';
+      else if (r && r.submitted_at) chip = '<span class="chip sent">Submitted</span>';
+      else if (r) chip = '<span class="chip pending">Draft saved</span>';
+      else chip = '<span class="chip missing">To complete</span>';
+      const sub = r && r.submitted_at ? `Submitted ${new Date(r.submitted_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}. Your agent will review it.` : `${n} question${n === 1 ? '' : 's'}${item ? ' · for “' + esc(item.name) + '”' : ''}`;
+      extra = `<div class="meta">${sub}</div>`;
+      actions = f.status === 'sent'
+        ? `<button class="btn sm" data-fill="${esc(f.id)}">${r && r.submitted_at ? 'Review or resubmit' : r ? 'Continue' : 'Fill out online'}</button><button class="btn-outline" data-dl="${esc(f.id)}">Download blank PDF</button>`
+        : `<button class="btn-outline" data-dl="${esc(f.id)}">Download blank PDF</button>`;
+    } else {
+      extra = `<div class="meta">${esc(f.file_name)}${item ? ' · for “' + esc(item.name) + '”' : ''}</div>`;
+      actions = `<button class="btn sm" data-dl="${esc(f.id)}">Download</button>`;
+    }
+    const canUpload = f.kind === 'document' && item && item.status !== 'received';
+    return `<article class="card shared" data-form="${esc(f.id)}">
+      <div class="ico" aria-hidden="true">${f.kind === 'form' ? 'FORM' : 'PDF'}</div>
+      <div>
+        <div class="head" style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div class="name" style="font-weight:600">${esc(f.title)}</div>${chip}</div>
+        ${f.instructions ? `<div class="note" style="font-size:13.5px;color:var(--charcoal);margin-top:2px;white-space:pre-line">${esc(f.instructions)}</div>` : ''}
+        ${extra}
+        <div class="actions">${actions}</div>
+      </div>
+      ${canUpload ? dropView(item.id, state.busy[item.id] > 0, 'Signed it? Drag the signed copy here or') : ''}
+    </article>`;
   }
 
   // ---------- rendering ----------
@@ -360,9 +599,18 @@
           <div><div class="name">${esc(item.name)}</div>${item.note ? `<div class="note">${esc(item.note)}</div>` : ''}</div>
           ${chip}
         </div>
+        ${linkedView(item)}
         ${filesView(mine)}
         ${canAdd ? dropView(item.id, busy, mine.length ? 'Drag another file here or' : 'Drag a file here or') : ''}
       </article>`;
+  }
+  function linkedView(item) {
+    if (item.status === 'received') return '';
+    const f = state.forms.find((x) => x.item_id === item.id && x.status === 'sent');
+    if (!f) return '';
+    const r = state.responses[f.id];
+    if (f.kind === 'form') return r && r.submitted_at ? '' : `<div class="linked">Your agent sent a form for this. <button class="btn-link" data-fill="${esc(f.id)}">${r ? 'Continue filling it out' : 'Fill it out online'}</button> or <button class="btn-link" data-dl="${esc(f.id)}">download it</button>.</div>`;
+    return `<div class="linked">Your agent sent “${esc(f.title)}” for this. <button class="btn-link" data-dl="${esc(f.id)}">Download it</button>, then upload the signed copy below.</div>`;
   }
   function filesView(list) {
     if (!list.length) return '';
@@ -425,6 +673,7 @@
 
       <div class="layout">
         <section aria-labelledby="openTitle">
+          ${state.forms.length ? `<div class="section-title"><h2 class="serif" id="sharedTitle">From your agent</h2><span class="muted" style="font-size:13px">${state.forms.length} item${state.forms.length === 1 ? '' : 's'}</span></div>${state.forms.map(sharedView).join('')}<div style="height:18px"></div>` : ''}
           <div class="section-title"><h2 id="openTitle" class="serif">${open.length ? 'What we still need' : 'All documents received'}</h2>
             <span class="muted" style="font-size:13px">${open.length ? open.length + ' open item' + (open.length === 1 ? '' : 's') : ''}</span></div>
           ${open.length ? '' : '<div class="card item"><div class="name">Thank you, we have everything on the checklist.</div><div class="note">Your agent will reach out if anything else is needed.</div></div>'}
@@ -467,6 +716,8 @@
     });
     $main.querySelectorAll('[data-withdraw]').forEach((b) => b.onclick = () => withdraw(b.dataset.withdraw));
     $main.querySelectorAll('[data-open]').forEach((b) => b.onclick = () => openFile(b.dataset.open));
+    $main.querySelectorAll('[data-fill]').forEach((b) => b.onclick = () => openForm(b.dataset.fill));
+    $main.querySelectorAll('[data-dl]').forEach((b) => b.onclick = () => downloadShared(b.dataset.dl));
   }
   // A file dropped outside a drop zone would otherwise open in the browser and leave the page.
   window.addEventListener('dragover', (e) => e.preventDefault());
@@ -485,8 +736,8 @@
     else if (event === 'SIGNED_IN' || event === 'INITIAL_SESSION') setTimeout(() => start(session), 0);
   });
   // Pick up changes the team made while the tab was in the background.
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user) refresh(true); });
-  setInterval(() => { if (!document.hidden && state.user) refresh(true); }, 120000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user && !panel) refresh(true); });
+  setInterval(() => { if (!document.hidden && state.user && !panel) refresh(true); }, 120000);
 })();
 </script>
 </body>

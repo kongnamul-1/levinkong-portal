@@ -104,6 +104,80 @@ async function noHScroll(page) { return page.evaluate(() => document.documentEle
   await page.click('details.done-list summary');
   check((await page.textContent('details.done-list')).includes('Employment verification letter'), 'Received items listed in their own section');
 
+  // ---------------- documents and forms from the agent ----------------
+  check((await page.$$('article.shared')).length === 2, '"From your agent" lists the 2 items sent');
+  check((await page.textContent('[data-form="f1"] .chip')) === 'To complete', 'Unstarted form shows "To complete"');
+  check((await page.textContent('[data-item="r2"] .linked')).includes('Fill it out online'), 'Checklist item links to its form');
+
+  // House rules download
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.click('[data-form="f2"] [data-dl]')]);
+  check(dl.suggestedFilename() === 'house-rules.pdf', 'Shared document downloads with its file name', dl.suggestedFilename());
+
+  // Open the form
+  await page.click('[data-form="f1"] [data-fill]');
+  await page.waitForSelector('#formPanel');
+  const qNames = await page.$$eval('#formPanel [data-q]', (els) => els.map((e) => e.dataset.q));
+  check(qNames.length === 8 && !qNames.includes('building') && !qNames.includes('agent'), 'Form asks the 8 client questions and hides team-only fields', qNames.join(','));
+  check(await page.inputValue('[data-q="full_name"]') === 'Alex Client', 'Known answers are pre-filled');
+  check((await page.textContent('#formPanel .q:has([data-q="full_name"])')).includes('From your agent'), 'Pre-filled answers are marked "From your agent"');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/4-form.png' });
+
+  // Submit with required answers missing
+  await page.click('#fpSubmit');
+  const errs = await page.$$eval('#formPanel .q.err [data-q]', (els) => els.map((e) => e.dataset.q));
+  check(errs.join(',') === 'dob,ssn,authorize', 'Submitting with required answers missing is stopped and they are highlighted', errs.join(','));
+  check(await page.isVisible('#formPanel'), 'Form stays open');
+
+  // Save a draft and come back
+  await page.fill('[data-q="dob"]', '04/12/1988');
+  await page.click('#fpSave');
+  await page.waitForSelector('#formPanel', { state: 'detached' });
+  await page.waitForFunction(() => document.querySelector('[data-form="f1"] .chip')?.textContent === 'Draft saved', null, { timeout: 5000 }).catch(() => {});
+  check((await page.textContent('[data-form="f1"] .chip')) === 'Draft saved', 'Saved draft shows "Draft saved"');
+  await page.click('[data-form="f1"] [data-fill]');
+  await page.waitForSelector('#formPanel');
+  check(await page.inputValue('[data-q="dob"]') === '04/12/1988', 'Draft answers are kept');
+
+  // Preview
+  // Headless Chromium has no PDF viewer, so capture where the new tab is sent and check that it is a PDF.
+  await page.evaluate(() => { window.__realOpen = window.open; window.__opened = []; window.open = () => { const o = { closed: false, close() { this.closed = true; }, location: {} }; window.__opened.push(o); return o; }; });
+  await page.click('#fpPreview');
+  await page.waitForFunction(() => window.__opened[0] && (window.__opened[0].location.href || window.__opened[0].closed), null, { timeout: 8000 });
+  const prev = await page.evaluate(async () => { const o = window.__opened[0]; window.open = window.__realOpen; if (!o.location.href) return 'closed'; const b = await (await fetch(o.location.href)).arrayBuffer(); return new TextDecoder().decode(new Uint8Array(b).slice(0, 5)); });
+  check(prev === '%PDF-', 'Preview opens the filled PDF in a new tab', prev);
+
+  // Submit
+  await page.fill('[data-q="ssn"]', '123-45-6789');
+  await page.selectOption('[data-q="years_at_address"]', '3-5');
+  await page.check('[data-q="authorize"]');
+  await page.click('#fpSubmit');
+  await page.waitForSelector('#formPanel', { state: 'detached', timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector('[data-form="f1"] .chip')?.textContent === 'Submitted', null, { timeout: 5000 }).catch(() => {});
+  check((await page.textContent('[data-form="f1"] .chip')) === 'Submitted', 'Submitted form shows "Submitted"');
+  check((await page.textContent('[data-item="r2"] .files')).includes('Credit & background check authorization - completed.pdf'), 'Completed PDF is filed under its checklist item');
+  check(await chip('r2') === 'Sent, awaiting review', 'Checklist item shows "Sent, awaiting review"');
+  const pdfCheck = await page.evaluate(async () => {
+    const path = Object.keys(window.LK_DEMO_FILES).find((k) => k.startsWith('client-uploads/') && k.endsWith('completed.pdf'));
+    const doc = await window.PDFLib.PDFDocument.load(await window.LK_DEMO_FILES[path].arrayBuffer());
+    const f = doc.getForm();
+    return { path, ssn: f.getTextField('ssn').getText(), dob: f.getTextField('dob').getText(), building: f.getTextField('building').getText(), yrs: f.getDropdown('years_at_address').getSelected()[0], auth: f.getCheckBox('authorize').isChecked(), bk: f.getCheckBox('prior_bankruptcy').isChecked() };
+  });
+  check(pdfCheck.ssn === '123-45-6789' && pdfCheck.dob === '04/12/1988' && pdfCheck.yrs === '3-5' && pdfCheck.auth === true && pdfCheck.bk === false, 'The PDF contains the client\'s answers', JSON.stringify(pdfCheck));
+  check(pdfCheck.building === '123 Third Avenue, Unit 14B', 'Team-only fields are filled from the agent\'s answers', pdfCheck.building);
+  check(/^client-uploads\/deal_demo1\/00000000-demo-4000-8000-0000000000a1\//.test(pdfCheck.path), 'Completed PDF is stored in the client\'s own folder', pdfCheck.path);
+  const respUpd = (await page.evaluate(() => window.LK_DEMO_LOG)).filter((x) => x[0] === 'update' && x[1] === 'client_form_responses').pop();
+  check(respUpd && respUpd[2].submitted_at && respUpd[2].upload_id && respUpd[2].answers.ssn === '123-45-6789', 'Answers, submission time and the PDF are linked to the response');
+
+  // Resubmit replaces the unfiled copy
+  await page.click('[data-form="f1"] [data-fill]');
+  await page.waitForSelector('#formPanel');
+  await page.fill('[data-q="employer"]', 'Hudson Partners LLC (since 2019)');
+  await page.click('#fpSubmit');
+  await page.waitForSelector('#formPanel', { state: 'detached', timeout: 10000 });
+  await page.waitForTimeout(1500);
+  check((await page.$$('[data-item="r2"] .files li')).length === 1, 'Resubmitting replaces the earlier unfiled copy');
+  if (SHOTS) await page.screenshot({ path: SHOTS + '/5-after-submit.png', fullPage: true });
+
   // Switch deal
   await page.click('[data-deal="deal_demo2"]');
   await page.waitForFunction(() => document.querySelector('.hero h1')?.textContent.includes('565 Broome'));

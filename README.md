@@ -27,8 +27,9 @@ A plain static site: `index.html`, `config.js` (Supabase URL and the public *pub
 - **Sign-in:** clients enter their email and get a one-time sign-in link. They need no password. Only invited emails can sign in, and the page shows the same message whether or not an address is invited, so it never reveals who is a client.
 - **What they see:** their deal's stage, due date, a progress bar, open items grouped by section, building fees and agent contact. If they have more than one deal, they can switch between them.
 - **Uploads:** clients drag and drop or browse, up to 20 MB each, as PDF, photos, Word, Excel, CSV or text. Each file goes to `client-uploads/<deal>/<their id>/` and shows as "Sent, awaiting review" until the team files it. The team can return a file with a note.
+- **From your agent:** documents and forms the team sends. A *document* is a download, such as house rules or a form to print and sign, with an optional "upload the signed copy" box. A *form* is completed online: each PDF field the team chose becomes a plain question, with answers the team already knows pre-filled and marked "From your agent". The client can save for later, preview the filled PDF, then submit. The completed PDF is filed under its checklist item as a normal upload for review. Fillable PDFs are filled field by field; on flat or scanned PDFs, answers are written next to the labels (`pdf-fill.js`, the same engine the team portal uses). Each form goes only to the clients the team picks, and each person's answers are private to them and the team (`supabase/migrations/0003_client_forms.sql`).
 - **Demo:** open `index.html?demo` to try it with sample data. Nothing is sent anywhere in demo mode.
-- **Tests:** serve the folder (`cd clients && python3 -m http.server 8765`), then run `node clients/tests/client_page.test.js`.
+- **Tests:** serve the folder (`cd clients && python3 -m http.server 8765`), then run `node clients/tests/client_page.test.js`. `python3 clients/tests/build_demo_file.py out.html` builds a one-file demo that opens from disk.
 
 Before going live, in Supabase:
 1. Go to **Authentication → URL Configuration**. Set **Site URL** to `https://clients.levinkong.com`, and add `https://clients.levinkong.com/**` under **Redirect URLs**.
@@ -51,10 +52,10 @@ The tests run on a plain local Postgres 16 with a small stand-in for Supabase's 
 
 ```bash
 createdb lktest
-cat supabase/tests/local_supabase_stub.sql supabase/migrations/*.sql supabase/tests/rls_test.sql | psql -v ON_ERROR_STOP=1 -d lktest
+cat supabase/tests/local_supabase_stub.sql supabase/migrations/*.sql supabase/tests/rls_test.sql supabase/tests/rls_forms_test.sql | psql -v ON_ERROR_STOP=1 -d lktest
 ```
 
-The last line printed should be `ALL ACCESS-RULE TESTS PASSED`. Any broken rule stops the run with a `FAIL:` message.
+The run should print `ALL ACCESS-RULE TESTS PASSED` and finish with `ALL FORM ACCESS-RULE TESTS PASSED`. Any broken rule stops the run with a `FAIL:` message.
 
 ### On the live project
 
