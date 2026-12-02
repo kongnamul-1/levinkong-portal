@@ -39,8 +39,21 @@ begin
   end if;
 end $$;
 
-grant execute on function pg_temp.chk(boolean, text), pg_temp.must_fail(text, text), pg_temp.act_as(text)
-  to anon, authenticated;
+create or replace function pg_temp.try_file_delete() returns int language plpgsql as $$
+declare n int;
+begin
+  delete from storage.objects;
+  get diagnostics n = row_count;
+  return n;
+exception when others then
+  -- Supabase blocks direct SQL deletes of stored files for everyone; that is
+  -- also a refusal. Any other error is a real problem and is reported.
+  if sqlerrm ilike '%direct delet%' then return -1; end if;
+  raise;
+end $$;
+
+grant execute on function pg_temp.chk(boolean, text), pg_temp.must_fail(text, text), pg_temp.act_as(text),
+  pg_temp.try_file_delete() to anon, authenticated;
 
 do $test$
 declare
@@ -55,6 +68,8 @@ declare
 begin
   begin  -- everything in this block is rolled back at the end
     -- ---------- setup ----------
+    -- Let the file-delete rules be exercised directly (undone with everything else).
+    perform set_config('storage.allow_delete_query', 'true', true);
     insert into auth.users (id, email) values
       (team::uuid,  'lktest-team@example.com'),
       (alice::uuid, 'lktest-alice@example.com'),
@@ -138,8 +153,7 @@ begin
     select count(*) into n from storage.objects;       ok := ok || pg_temp.chk(n = 0, 'Carol cannot see or download Alice''s file');
     delete from public.client_uploads;
     get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Carol cannot delete Alice''s upload');
-    delete from storage.objects;
-    get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Carol cannot delete Alice''s file');
+    n := pg_temp.try_file_delete();  ok := ok || pg_temp.chk(n <= 0, 'Carol cannot delete Alice''s file' || case when n < 0 then ' (blocked by Supabase)' else '' end);
 
     -- ---------- BOB (client on deal 2) ----------
     perform pg_temp.act_as(bob);
@@ -173,8 +187,7 @@ begin
     perform pg_temp.act_as(alice);
     delete from public.client_uploads;
     get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Alice cannot withdraw an upload once filed');
-    delete from storage.objects;
-    get diagnostics n = row_count;  ok := ok || pg_temp.chk(n = 0, 'Alice cannot delete a file once filed');
+    n := pg_temp.try_file_delete();  ok := ok || pg_temp.chk(n <= 0, 'Alice cannot delete a file once filed' || case when n < 0 then ' (blocked by Supabase)' else '' end);
 
     raise exception 'LKTEST_DONE';
   exception when others then
