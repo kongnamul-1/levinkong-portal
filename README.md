@@ -14,7 +14,7 @@ The backend is [Supabase](https://supabase.com) (Postgres database, logins, priv
 - [x] Database schema and access rules (`supabase/migrations/`)
 - [x] Automated tests for the access rules (`supabase/tests/`)
 - [x] Client page (`clients/`), not yet hosted
-- [ ] Team portal moved from claude.ai onto Supabase
+- [x] Team portal moved onto Supabase (`team/`): sign-in, shared live data, private files. Client tools (invite, review uploads, send forms) are next.
 - [ ] "Invite client" button (Supabase Edge Function)
 - [ ] Hosting and DNS
 
@@ -35,6 +35,18 @@ Before going live, in Supabase:
 1. Go to **Authentication → URL Configuration**. Set **Site URL** to `https://clients.levinkong.com`, and add `https://clients.levinkong.com/**` under **Redirect URLs**.
 2. Optionally, edit **Authentication → Emails → Magic Link** to brand the sign-in email.
 3. Supabase's built-in email sender is rate-limited and meant for testing. For real clients, set up custom SMTP under **Authentication → Emails → SMTP Settings**, for example with Resend or Postmark.
+
+## Team portal (`team/`)
+
+The claude.ai portal (`legacy/`) with its storage swapped for Supabase. Everything else (pipeline, checklists, scanner, building application auto-fill, bookmarked PDF export) is the same code.
+
+- **Sign-in:** email link, team accounts only. A client account that opens it sees "No team access" and loads nothing.
+- **Data:** deals, buildings and branding live in the `deals`, `buildings` and `settings` tables. Changes save automatically and appear live for teammates. Your own saves aren't re-applied, and a teammate's change updates the deal in place, so an upload in progress is never lost.
+- **Files:** private `documents` bucket under `team-files/<year-month>/`. A blob id is `sb:<path>`.
+- **Backup & transfer:** admins only (`profiles.is_admin`, set in the SQL Editor; see setup). The backup is encrypted with a passphrase. Restoring a claude.ai backup here re-uploads its files into Supabase, which is how existing deals move over.
+- **Not available off claude.ai:** the AI helpers (document "Ask" and the application helpers). They hide themselves; everything else works.
+- **Libraries are bundled** in `team/vendor/` (pdf.js, pdf-lib, jsPDF, Supabase). Styling is a compiled `tailwind.css`. Rebuild it after changing class names with `npx tailwindcss@3.4.17 -c team/tailwind.config.js -i team/tailwind.src.css -o team/tailwind.css --minify`.
+- **Demo and tests:** `team/index.html?demo` (add `&empty` to start with no deals). To test, serve `team/` (`python3 -m http.server 8766`) and run `node team/tests/team_portal.test.js`. `python3 team/tests/build_demo_file.py out.html` builds a one-file demo.
 
 ## How privacy is enforced
 
@@ -65,11 +77,17 @@ Paste `supabase/tests/live_check.sql` into the Supabase **SQL Editor** and click
 
 1. Create a project at supabase.com (region: US East). The Pro plan is recommended for client documents; free projects pause after a week of inactivity.
 2. **Authentication → Providers → Email:** keep it on. **Authentication → Sign In / Up:** turn **off** "Allow new users to sign up", so only invited people can log in.
-3. **SQL Editor:** run each file in `supabase/migrations/` in order (`0001_init.sql`, then `0002_grants.sql`), each as its own query.
+3. **SQL Editor:** run each file in `supabase/migrations/` in order (`0001_init.sql`, `0002_grants.sql`, `0003_client_forms.sql`, `0004_admins.sql`), each as its own query.
 4. Invite each team member (**Authentication → Users → Invite user**), then promote them in the SQL Editor:
 
    ```sql
    update public.profiles set role = 'team' where email = 'teammate@levinkong.com';
+   ```
+
+   Make the people who may use Backup & transfer admins:
+
+   ```sql
+   update public.profiles set is_admin = true where email = 'you@levinkong.com';
    ```
 
 5. Turn on multi-factor authentication for team accounts.
